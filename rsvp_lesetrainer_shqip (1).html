@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RSVP Lesetrainer – Shqip</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --fg: #f2f2f2;
+      --muted: #9aa0a6;
+      --accent: #4c8bf5;
+      --card: #151618;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    .wrap {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+    }
+    header, footer {
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid #26282b;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 600;
+    }
+    main {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 8px;
+      padding: 8px 12px 12px 12px;
+    }
+    .screen {
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0f1114, #0c0d0f);
+      border: 1px solid #24262a;
+      min-height: 46vh;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    #word {
+      font-size: clamp(28px, 7.5vw, 56px);
+      line-height: 1.25;
+      letter-spacing: .3px;
+      text-align: center;
+      padding: 12px 16px;
+      font-weight: 600;
+      max-width: 95%;
+      word-wrap: break-word;
+      hyphens: auto;
+    }
+    .controls {
+      display: grid;
+      gap: 10px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid #24262a;
+      border-radius: 14px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .row > label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .row > output, .row > span {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid #2a2d31;
+      background: #1b1d21;
+      color: var(--fg);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: #2f6ee6;
+      color: white;
+    }
+    button:active { transform: translateY(1px); }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 22vh;
+      background: #0f1114;
+      color: var(--fg);
+      border: 1px solid #24262a;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .tips {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .toggle {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    input[type="range"] { width: 100%; }
+    a.link {
+      color: var(--fg);
+      text-decoration: none;
+      opacity: .8;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>RSVP Lexim i Shpejtë · Trokit për Start/Pause</h1>
+    </header>
+
+    <main>
+      <div class="screen" id="screen" title="Trokit = Start/Pause">
+        <div id="word">Gati? Trokit për të filluar.</div>
+      </div>
+
+      <div class="controls">
+        <div class="grid2">
+          <div class="row">
+            <label for="wpm">Shpejtësia</label>
+            <div>
+              <input id="wpm" type="range" min="120" max="700" step="10" value="260" oninput="wpmOut.value = this.value">
+            </div>
+            <output id="wpmOut">260</output><span>WPM</span>
+          </div>
+
+          <div class="row">
+            <label for="chunk">Fjalë për ekran</label>
+            <div>
+              <input id="chunk" type="range" min="1" max="4" step="1" value="1" oninput="chunkOut.value = this.value">
+            </div>
+            <output id="chunkOut">1</output>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="start" class="primary">Start</button>
+          <button id="pause">Pause</button>
+          <button id="reset">Fillim</button>
+        </div>
+
+        <textarea id="text">Në një mëngjes të qetë pranveror, Jet doli nga shtëpia dhe mori biçikletën e tij. Rrugët ishin të lagura nga shiu i mbrëmshëm, dhe ajri kishte erën e freskët të barit. Ai pedaloi ngadalë, duke dëgjuar cicërimat e zogjve dhe zhurmën e ujit që rridhte pranë. Në një kthesë, ai pa një mace të vogël që rrinte e lagur nën një pemë. Jet u ndal, e mori macen në krahë dhe vendosi ta çonte në shtëpi. Ajo filloi të ngrohej dhe të mbyllte sytë, ndërsa Jet vazhdoi rrugën me një buzëqeshje. Në atë çast, ai e ndjeu se dita do të ishte e veçantë.</textarea>
+        <div class="tips">
+          • Trokit mbi zonën e madhe të fjalës për Start/Pause. • “Fillim” kthen te fjalia e parë. • Mund të ngarkosh tekstin tënd.
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span class="toggle">
+        <input type="checkbox" id="invert" />
+        <label for="invert">Temë e ndritshme</label>
+      </span>
+      &nbsp;·&nbsp;
+      <a class="link" href="#" id="sample">Ngarko tekst shembull</a>
+    </footer>
+  </div>
+
+  <script>
+    const wordEl = document.getElementById('word');
+    const screenEl = document.getElementById('screen');
+    const textEl = document.getElementById('text');
+    const wpmEl = document.getElementById('wpm');
+    const chunkEl = document.getElementById('chunk');
+    const startBtn = document.getElementById('start');
+    const pauseBtn = document.getElementById('pause');
+    const resetBtn = document.getElementById('reset');
+    const invert = document.getElementById('invert');
+    const sample = document.getElementById('sample');
+
+    let tokens = [];
+    let idx = 0;
+    let running = false;
+    let timer = null;
+
+    function tokenize(txt) {
+      return txt.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    }
+
+    function nextChunk() {
+      const size = parseInt(chunkEl.value, 10);
+      const slice = tokens.slice(idx, idx + size);
+      idx += size;
+      return slice.join(' ');
+    }
+
+    function updateInterval() {
+      const wpm = parseInt(wpmEl.value, 10);
+      const wordsPerTick = parseInt(chunkEl.value, 10);
+      const perWord = 60000 / wpm;
+      return Math.max(40, perWord * wordsPerTick);
+    }
+
+    function step() {
+      if (idx >= tokens.length) {
+        stop();
+        wordEl.textContent = "Mbaroi! Shtyp ‘Fillim’ ose ‘Start’.";
+        return;
+      }
+      wordEl.textContent = nextChunk();
+      timer = setTimeout(() => {
+        if (running) step();
+      }, updateInterval());
+    }
+
+    function start() {
+      if (!running) {
+        if (idx === 0) {
+          tokens = tokenize(textEl.value);
+        }
+        running = true;
+        step();
+      }
+    }
+
+    function stop() {
+      running = false;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+
+    function reset() {
+      stop();
+      idx = 0;
+      wordEl.textContent = "Gati? Trokit për të filluar.";
+    }
+
+    startBtn.addEventListener('click', start);
+    pauseBtn.addEventListener('click', stop);
+    resetBtn.addEventListener('click', reset);
+    screenEl.addEventListener('click', () => (running ? stop() : start() ));
+    wpmEl.addEventListener('change', () => { if (running) { stop(); start(); } });
+    chunkEl.addEventListener('change', () => { if (running) { stop(); start(); } });
+
+    invert.addEventListener('change', () => {
+      const isLight = invert.checked;
+      document.documentElement.style.setProperty('--bg', isLight ? '#f7f8fa' : '#0b0b0c');
+      document.documentElement.style.setProperty('--fg', isLight ? '#0b0b0c' : '#f2f2f2');
+      document.documentElement.style.setProperty('--muted', isLight ? '#475569' : '#9aa0a6');
+      document.documentElement.style.setProperty('--card', isLight ? '#ffffff' : '#151618');
+    });
+
+    sample.addEventListener('click', (e) => {
+      e.preventDefault();
+      textEl.value = `Në një mëngjes të qetë pranveror, Jet doli nga shtëpia dhe mori biçikletën e tij. Rrugët ishin të lagura nga shiu i mbrëmshëm, dhe ajri kishte erën e freskët të barit. Ai pedaloi ngadalë, duke dëgjuar cicërimat e zogjve dhe zhurmën e ujit që rridhte pranë. Në një kthesë, ai pa një mace të vogël që rrinte e lagur nën një pemë. Jet u ndal, e mori macen në krahë dhe vendosi ta çonte në shtëpi. Ajo filloi të ngrohej dhe të mbyllte sytë, ndërsa Jet vazhdoi rrugën me një buzëqeshje. Në atë çast, ai e ndjeu se dita do të ishte e veçantë.`;
+      reset();
+    });
+
+    // Wake lock where supported
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch(e) {}
+    }
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && running) {
+        await requestWakeLock();
+      }
+    });
+    startBtn.addEventListener('click', requestWakeLock);
+  </script>
+</body>
+</html>
